@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حصيف</title>
+<link rel="stylesheet" href="style.css?m=20261209171127">
+<link rel="stylesheet" href="mobile.css?m=20261209171127">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5efe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حصيف">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+</head>
+<body>
+<div id="boot" class="boot">جارٍ فتح حصيف…</div>
+<div id="tabs" class="tabs" hidden></div>
+<div id="app" hidden>
+  <aside id="rail" class="rail">
+    <div class="brand">
+      <span class="brand-mark"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0zM12 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0z"/></svg></span>
+      <div class="brand-t"><b>حصيف</b><small>رفيقك في القراءة والتلخيص</small></div>
+    </div>
+    <nav id="railNav" class="rail-nav"></nav>
+    <div id="railStreak" class="rail-streak"></div>
+    <div id="banner" class="banner" hidden></div>
+    <div class="rail-foot">
+      <nav id="railMore" class="rail-nav"></nav>
+      <div class="save-state"><span id="saveState" data-s="saved">محفوظ</span></div>
+    </div>
+  </aside>
+  <main id="main" class="main"></main>
+</div>
+<div id="reader" class="reader" hidden></div>
+
+<div id="modalBack" class="modal-back" hidden>
+  <div id="modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-h"><h2 id="modalTitle"></h2><button type="button" id="modalX" class="icon-btn" title="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="modalBody" class="modal-b"></div>
+    <div id="modalBtns" class="modal-f"></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<div id="tip" class="tip" hidden></div>
+<div id="pop" class="pop" hidden></div>
+
+<script>var LANG = 'ar'; window.__errs = []; addEventListener('error', (e) => __errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno)); addEventListener('unhandledrejection', (e) => __errs.push('rej ' + (e.reason && e.reason.message || e.reason)));</script>
+<script src="dates.js?m=20261209171127"></script>
+<script src="templates.js?m=20261209171127"></script>
+<script src="core.js?m=20261209171127"></script>
+<script src="journal.js?m=20261209171127"></script>
+<script src="library.js?m=20261209171127"></script>
+<script src="desk.js?m=20261209171127"></script>
+<script src="tplbuilder.js?m=20261209171127"></script>
+<script src="doc.js?m=20261209171127"></script>
+<script src="reader.js?m=20261209171127"></script>
+<script src="haseef.js?m=20261209171127"></script>
+<script src="today.js?m=20261209171127"></script>
+<script src="stats.js?m=20261209171127"></script>
+<script src="i18n.js?m=20261209171127"></script>
+<script src="sync.js?m=20261209171127"></script>
+<script src="config.js?m=20261209171127"></script>
+<script src="drive.js?m=20261209171127"></script>
+<script src="app.js?m=20261209171127"></script>
+<script src="mobile.js?m=20261209171127"></script>
+</body>
+</html>

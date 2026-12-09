@@ -1,0 +1,87 @@
+/* حصيف على الجوال: الشريط الجانبي يصير شريطاً سفلياً، والأعمدة عموداً واحداً. */
+
+/* شاشة الدخول (على كل المقاسات) */
+.boot.gate { display: grid; place-items: center; padding: 24px; padding-top: calc(24px + env(safe-area-inset-top)); min-height: 100dvh; box-sizing: border-box; font-size: 15px; }
+.gate-card { width: min(380px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gate-card h1 { margin: 10px 0 0; font-size: 28px; }
+.gate-card p { margin: 6px 0; line-height: 1.7; color: var(--ink2); }
+.gate-card .gate-sub { color: var(--mut); margin-top: 0; }
+.gate-card .gate-err { color: var(--danger); }
+.gate-mark { width: 72px; height: 72px; border-radius: 22px; background: var(--sage); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(77, 114, 83, .3); }
+.gate-mark .ic { width: 40px; height: 40px; stroke-width: 1.5; }
+.gate-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 16px; }
+.gate-btn { justify-content: center; padding: 13px 16px; font-size: 15.5px; border-radius: 14px; }
+.g-logo { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #4285f4; font-weight: 800; font-size: 14px; margin-inline-end: 8px; }
+
+@media (max-width: 760px) {
+  html, body { height: 100%; }
+  body { font-size: 15px; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+  input, select, textarea, [contenteditable] { font-size: 16px !important; }   /* آيفون يكبّر الصفحة عند الكتابة في خط أصغر */
+
+  #app, #app.rail-mini { display: block; height: 100dvh; }
+  .main { height: 100dvh; box-sizing: border-box; padding: calc(12px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+  #tabs { display: none !important; }
+
+  /* الشريط السفلي */
+  .rail, .rail-mini .rail { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; flex-direction: row; align-items: stretch; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-inline-end: 0; border-top: 1px solid var(--line); background: rgba(245, 239, 228, .96); backdrop-filter: blur(10px); overflow: visible; }
+  .rail .brand, .rail .rail-foot, .rail .banner { display: none !important; }
+  .rail-nav, .rail-mini .rail-nav { flex-direction: row; flex: 1; gap: 0; align-items: stretch; }
+  .rail .nav, .rail-mini .nav { flex: 1; flex-direction: column; gap: 2px; padding: 7px 2px 5px; width: auto; height: auto; justify-content: center; border-radius: 12px; font-size: 10.5px; min-width: 0; position: relative; }
+  .rail .nav span, .rail-mini .nav span { display: block !important; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .rail .nav .ic { width: 22px; height: 22px; }
+  .rail .nav em, .rail-mini .nav em { display: none !important; }
+  .rail .nav.on { background: none; box-shadow: none; }
+  .rail .nav.on .ic { color: var(--sage-d); }
+  .rail .nav.on span { color: var(--sage-dd); }
+  .rail-streak, .rail-mini .rail-streak { margin: 0; }
+  .rail-streak .rs { display: none !important; }
+  #railLog, .rail-mini #railLog { position: fixed; inset-inline-start: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); width: 54px; height: 54px; padding: 0; border-radius: 18px; justify-content: center; box-shadow: 0 8px 22px rgba(61, 94, 67, .35); z-index: 41; }
+  #railLog span { display: none; }
+  #railLog .ic { width: 24px; height: 24px; }
+
+  /* العناوين والأقسام */
+  .main > * { max-width: none; }
+  .page-h { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  .page-h h1 { font-size: 22px; }
+  .hero { height: auto; min-height: 112px; padding: 16px 18px; border-radius: 18px; flex-wrap: wrap; }
+  .hero h1 { font-size: 22px; }
+  .hero-art { opacity: .35; }
+  .today-grid, .book-cols, .sum-cols, .two-col, .charts { grid-template-columns: minmax(0, 1fr) !important; }
+  .side-col { grid-template-columns: minmax(0, 1fr) !important; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .bgrid, .sgrid, .tpls, .start-list { grid-template-columns: minmax(0, 1fr) !important; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .choices.three, .choices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* النوافذ: من أسفل الشاشة */
+  .modal-back { padding: 0; place-items: end stretch; }
+  .modal, .modal.small, .modal.wide { width: 100% !important; max-width: none; max-height: calc(100dvh - 30px - env(safe-area-inset-top)); border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .modal-f { flex-wrap: wrap; }
+  .modal-f .btn { flex: 1 1 auto; justify-content: center; }
+  .sync-cmp { grid-template-columns: minmax(0, 1fr); }
+  .pop { max-width: calc(100vw - 16px); }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)) !important; inset-inline: 12px; max-width: none; }
+
+  /* المستند (الملخص) */
+  .main.is-doc { padding: 0 0 calc(84px + env(safe-area-inset-bottom)); }
+  .dk-bar { padding: 0 8px; padding-top: env(safe-area-inset-top); height: auto; min-height: 50px; gap: 2px; overflow-x: auto; }
+  .dk-body, .dk.no-toc .dk-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .dk-toc { display: none !important; }
+  body.m-toc .dk-toc { display: flex !important; position: fixed; inset-inline: 0; top: calc(50px + env(safe-area-inset-top)); bottom: calc(66px + env(safe-area-inset-bottom)); height: auto; z-index: 35; border: 0; border-top: 1px solid var(--line); box-shadow: 0 10px 30px rgba(60, 45, 20, .18); overflow-y: auto; }
+  .dk-bar .btn.ghost[data-act="toc"] { background: none; }
+  body.m-toc .dk-bar .btn.ghost[data-act="toc"] { background: var(--sage-ll); color: var(--sage-dd); }
+}
+
+@media (max-width: 760px) {
+  .main.is-doc .dk-doc { padding: 26px 16px 60px; padding-inline-start: 16px; border-radius: 0; box-shadow: none; }
+  .dk-title { font-size: 34px !important; }
+  .ds-h { font-size: 28px; }
+  .dk-stage { padding: 0 0 120px !important; }
+  .dk-bar .btn.ghost { padding-inline: 7px; }
+  .dk-bar .btn.ghost .ic + * { display: none; }
+  .dk-back { max-width: 120px; }
+  .dk-crumb, .dk-wc, .save-mirror { display: none; }
+}
