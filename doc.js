@@ -628,6 +628,7 @@ function docMenu(anchor) {
   else items.push({ label: p.type === 'series' ? 'تعديل المقدّم' : 'تعديل التصنيف', icon: 'pen', fn: () => editInfo(p) });
   items.push({ label: 'حفظ كنموذج', icon: 'template', hint: 'يُحفظ هيكل الملخص في «نماذجي»', fn: () => saveAsTemplate(p, S) });
   items.push({ label: 'وضع التركيز', icon: 'focus', fn: () => toggleFocus(true) });
+  items.push({ label: 'الاختصارات', icon: 'note', hint: 'مثل «صلعم» ← صلى الله عليه وسلم', fn: () => shortcutsDialog() });
   items.push('-', { label: p.type === 'books' ? 'احذف هذا الملخص' : 'انقل إلى سلة المحذوفات', icon: 'trash', danger: true, fn: () => deleteDoc(p) });
   popMenu(anchor, items);
 }

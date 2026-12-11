@@ -179,7 +179,7 @@ function i18nLoad(code) {
   if (code === 'ar' || I18N_DICT[code]) return Promise.resolve(true);
   return new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = `lang/${code}.js?m=20261209172124`;
+    s.src = `lang/${code}.js?m=20261211031944`;
     s.onload = () => resolve(!!I18N_DICT[code]);
     s.onerror = () => resolve(false);
     document.head.appendChild(s);

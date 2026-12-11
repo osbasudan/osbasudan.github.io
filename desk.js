@@ -18,7 +18,7 @@ function renderDesk() {
     <header class="hero desk">
       <div class="hero-art" style="background-image:url(desk.jpg)"></div>
       <div class="hero-text"><h1>المكتب</h1><p>ملخصاتك ودراساتك، قسماً بعد قسم · ${nf(totalAll)} ${totalAll === 1 ? 'ملف' : 'ملفات'}</p></div>
-      <div class="hero-act"><button class="btn primary" id="btnNewSum">${icon('plus')}جديد</button></div>
+      <div class="hero-act"><button class="btn" id="btnShortcuts" title="اختصارات الكتابة، مثل «صلعم» ← صلى الله عليه وسلم">${icon('note')}الاختصارات</button><button class="btn primary" id="btnNewSum">${icon('plus')}جديد</button></div>
     </header>
     <div class="toolbar">
       <div class="tabs">
@@ -34,6 +34,7 @@ function renderDesk() {
   $('.tabs', $('#main')).onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { s.deskTab = b.dataset.tab; scheduleSave(); renderDesk(); } };
   $('#deskQ').addEventListener('input', (e) => { s.deskQ = e.target.value; renderDesk(); const i = $('#deskQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
   $('#btnNewSum').onclick = () => newFlow(tab === 'all' ? null : tab);
+  $('#btnShortcuts').onclick = () => shortcutsDialog();
   $('#deskBody').onclick = (e) => {
     const nb = e.target.closest('[data-new]');
     if (nb) return newFlow(nb.dataset.new === 'all' ? null : nb.dataset.new);

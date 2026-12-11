@@ -9,6 +9,13 @@ const categoriesOf = (list) => {
 };
 const SORTS = { name: 'الاسم', category: 'التصنيف', year: 'سنة الكتاب', rating: 'التقييم', last: 'آخر قراءة', progress: 'نسبة التقدّم' };
 const SORT_DIR = { name: 1, category: 1, year: 1, rating: -1, last: -1, progress: -1 };
+/* «أقرؤه الآن»: الكتب التي بين يديك هذه الأيام، من بين كل ما بدأته */
+const isNow = (p) => !!p.info.now && p.info.status !== 'read';
+function setNow(p, on) {
+  if (on) { p.info.now = true; if (p.info.status !== 'reading') p.info.status = 'reading'; p.info.started ||= todayIso(); } else delete p.info.now;
+  scheduleSave(p);
+}
+const bookPill = (p) => (isNow(p) ? `<span class="pill now">${icon('play')}أقرؤه الآن</span>` : statusPill(p.info.status));
 
 function libraryList() {
   const s = vc();
@@ -16,7 +23,8 @@ function libraryList() {
   const cat = s.libCat || '';
   const q = norm(s.libQ || '');
   let list = books();
-  if (status !== 'all') list = list.filter((p) => p.info.status === status);
+  if (status === 'now') list = list.filter(isNow);
+  else if (status !== 'all') list = list.filter((p) => p.info.status === status);
   if (cat) list = list.filter((p) => String(p.info.category || '').trim() === cat);
   if (q) list = list.filter((p) => norm([p.name, p.info.author, p.info.category, p.info.publisher].join(' ')).includes(q));
   const key = SORTS[s.libSort] ? s.libSort : 'last';
@@ -44,8 +52,8 @@ function libraryList() {
 function renderLibrary() {
   const s = vc();
   const all = books();
-  const counts = { all: all.length, reading: 0, want: 0, read: 0 };
-  all.forEach((p) => { counts[p.info.status] = (counts[p.info.status] || 0) + 1; });
+  const counts = { all: all.length, now: 0, reading: 0, want: 0, read: 0 };
+  all.forEach((p) => { counts[p.info.status] = (counts[p.info.status] || 0) + 1; if (isNow(p)) counts.now++; });
   const cats = categoriesOf(all);
   if (s.libCat && !cats.some(([c]) => c === s.libCat)) s.libCat = '';
   const list = libraryList();
@@ -57,11 +65,11 @@ function renderLibrary() {
     <header class="hero lib">
       <div class="hero-art" style="background-image:url(library.jpg)"></div>
       <div class="hero-text"><h1>المكتبة</h1>
-        <p>${all.length ? `${booksWord(all.length)} · ${nf(counts.reading)} أقرؤها الآن · ${nf(counts.read)} مقروءة` : 'كل كتاب تضيفه يبدأ يومياته هنا'}</p></div>
+        <p>${all.length ? `${booksWord(all.length)} · ${nf(counts.now)} أقرؤها الآن · ${nf(counts.reading)} بدأتها · ${nf(counts.read)} مقروءة` : 'كل كتاب تضيفه يبدأ يومياته هنا'}</p></div>
       <div class="hero-act"><button class="btn primary" id="btnAddBook">${icon('plus')}كتاب جديد</button></div>
     </header>
     <div class="toolbar">
-      <div class="tabs">${tab('all', 'الكل')}${tab('reading', 'أقرؤه')}${tab('want', 'أريد قراءته')}${tab('read', 'مقروء')}</div>
+      <div class="tabs">${tab('all', 'الكل')}${tab('now', 'أقرؤه الآن')}${tab('reading', 'أقرؤه')}${tab('want', 'أريد قراءته')}${tab('read', 'مقروء')}</div>
       <div class="tb-right">
         <label class="search">${icon('search')}<input type="search" id="libQ" placeholder="ابحث بالعنوان أو المؤلف" value="${esc(s.libQ || '')}" autocomplete="off"></label>
         <select id="libCat" class="sel" title="التصنيف"><option value="">كل التصنيفات</option>${cats.map(([c, n]) => `<option value="${esc(c)}" ${s.libCat === c ? 'selected' : ''}>${esc(c)} (${nf(n)})</option>`).join('')}</select>
@@ -113,7 +121,7 @@ function libGrid(list) {
     <article class="bcard" data-book="${p.id}" tabindex="0">
       ${coverHTML(p)}
       <div class="bc-body">
-        <div class="bc-top">${statusPill(p.info.status)}${p.sheets.length ? `<span class="pill sum" title="له ملخص">${icon('desk')}ملخص</span>` : ''}</div>
+        <div class="bc-top">${bookPill(p)}${p.sheets.length ? `<span class="pill sum" title="له ملخص">${icon('desk')}ملخص</span>` : ''}</div>
         <h3 dir="auto">${esc(p.name)}</h3>
         <div class="by" dir="auto">${esc(p.info.author || '—')}</div>
         <div class="meta">${p.info.category ? `<span class="cat">${esc(p.info.category)}</span>` : ''}${p.info.year ? `<span>${esc(p.info.year)}</span>` : ''}${+p.info.rating ? starsHTML(p.info.rating) : ''}</div>
@@ -134,10 +142,11 @@ function libRows(list) {
       <span>${+p.info.rating ? starsHTML(p.info.rating) : '<span class="mut">—</span>'}</span>
       <span class="prog">${progLine(p)}</span>
       <span class="mut">${lr ? relDay(lr) : '—'}</span>
-      <span class="br-acts">${canRead(p) ? `<button type="button" class="mini-log" data-read="${p.id}" title="اقرأ ملف الكتاب">${icon('open')}</button>` : ''}${p.info.status !== 'read' ? `<button type="button" class="mini-log" data-log="${p.id}">${icon('plus')}سجّل</button>` : statusPill('read')}</span>
+      <span class="br-acts">${canRead(p) ? `<button type="button" class="mini-log" data-read="${p.id}" title="اقرأ ملف الكتاب">${icon('open')}</button>` : ''}${isNow(p) ? `<span class="pill now" title="أقرؤه الآن">${icon('play')}</span>` : ''}${p.info.status !== 'read' ? `<button type="button" class="mini-log" data-log="${p.id}">${icon('plus')}سجّل</button>` : statusPill('read')}</span>
     </div>`; }).join('')}</div>`;
 }
 function libEmpty(any) {
+  if (any && vc().libStatus === 'now' && !vc().libCat && !vc().libQ) return `<div class="empty"><h3>لا كتب تقرؤها الآن</h3><p>افتح كتاباً تقرؤه هذه الأيام واضغط زر أقرؤه الآن في صفحته، فيظهر هنا.</p></div>`;
   if (any) return `<div class="empty"><h3>لا كتب تطابق هذا الاختيار</h3><p>جرّب تصنيفاً آخر أو امسح البحث.</p><button class="btn" id="btnClearF">اعرض كل الكتب</button></div>`;
   return `<div class="empty big"><img src="library.jpg" alt=""><h3>مكتبتك فارغة</h3><p>أضف أول كتاب تقرؤه لتبدأ يومياتك.</p><button class="btn primary" id="btnAddBook2">${icon('plus')}أضف كتاباً</button></div>`;
 }
@@ -226,7 +235,7 @@ function renderBook(id) {
     <section class="book-head card">
       ${coverHTML(p, 'lg')}
       <div class="bh-main">
-        <div class="bh-pills">${statusPill(p.info.status)}${p.info.category ? `<span class="cat">${esc(p.info.category)}</span>` : ''}</div>
+        <div class="bh-pills">${bookPill(p)}${p.info.category ? `<span class="cat">${esc(p.info.category)}</span>` : ''}</div>
         <h1 dir="auto">${esc(p.name)}</h1>
         <div class="by" dir="auto">${esc(p.info.author || '')}</div>
         <div class="bh-rate">${starsHTML(p.info.rating, true)}<span class="hint">${+p.info.rating ? '' : 'قيّم الكتاب'}</span></div>
@@ -235,6 +244,7 @@ function renderBook(id) {
           ${p.info.status !== 'read' ? `<button class="btn primary" data-act="log">${icon('plus')}سجّل قراءة اليوم</button>` : `<button class="btn" data-act="log">${icon('note')}سجّل ملاحظة</button>`}
           ${canRead(p) ? `<button class="btn" data-act="read">${icon('open')}اقرأ${p.reading && p.reading.page > 1 ? ` · ص ${nf(p.reading.page)}` : ''}</button>` : ''}
           <button class="btn" data-act="summary">${icon('desk')}${p.sheets.length ? 'افتح الملخص' : 'لخّص الكتاب'}</button>
+          ${p.info.status !== 'read' ? `<button class="btn ${isNow(p) ? 'now-on' : ''}" data-act="now" title="${isNow(p) ? 'أزله من قائمة أقرؤه الآن' : 'ضعه في قائمة أقرؤه الآن في المكتبة'}">${icon(isNow(p) ? 'check' : 'play')}أقرؤه الآن</button>` : ''}
           <button class="btn ghost" data-act="edit">${icon('pen')}المعلومات</button>
           <select class="sel" id="bkStatus" title="حالة القراءة">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${p.info.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
           <button class="icon-btn danger" data-act="delete" title="احذف الكتاب">${icon('trash')}</button>
@@ -298,6 +308,7 @@ function renderBook(id) {
     if (act === 'log') logDialog(p);
     if (act === 'summary') p.sheets.length ? openSummary(p) : summarizeBook(p);
     if (act === 'read') openReader(p);
+    if (act === 'now') { const on = !isNow(p); setNow(p, on); renderBook(id); toast(on ? 'أضيف إلى قائمة أقرؤه الآن' : 'أزيل من قائمة أقرؤه الآن'); }
     if (act === 'pdfAttach') attachPdf(p);
     if (act === 'pdfRemove') removePdf(p);
     if (act === 'pdfExt') openPdfExternal(p);
@@ -312,8 +323,9 @@ function renderBook(id) {
   $('#bkStatus').addEventListener('change', (e) => {
     const v = e.target.value;
     p.info.status = v;
-    if (v === 'read') { p.info.finished ||= todayIso(); p.info.started ||= todayIso(); }
+    if (v === 'read') { p.info.finished ||= todayIso(); p.info.started ||= todayIso(); delete p.info.now; }
     if (v === 'reading') p.info.started ||= todayIso();
+    if (v === 'want') delete p.info.now;
     scheduleSave(p); renderBook(id);
   });
   $('#cmText').addEventListener('input', (e) => autoGrow(e.target));
